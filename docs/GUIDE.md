@@ -97,6 +97,7 @@ dotnet test test\VL.PROJ.Tests\VL.PROJ.Tests.csproj
 .\build.ps1                       # build + stage dist\
 .\pack.ps1                        # dist\feed\VL.PROJ.<version>.nupkg
 .\tools\Compile-HelpPatches.ps1   # vvvvc on every help patch, then reads the generated C#
+.\tools\Test-Patches.ps1          # each help patch compiled and run one frame in vvvv 8's runtime
 .\tools\Test-Install.ps1          # install the nupkg from dist\feed and compile the installed help
 ```
 
