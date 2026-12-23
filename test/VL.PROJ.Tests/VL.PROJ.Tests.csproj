@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <!--
@@ -17,8 +17,8 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <!-- No ExcludeAssets here, unlike src: a test host supplies no VL.Core of its own. -->
-    <PackageReference Include="VL.Core" Version="2025.7.4" />
-    <PackageReference Include="VL.NetTopologySuite" Version="0.0.7-alpha" />
+    <PackageReference Include="VL.Core" Version="2026.8.0" />
+    <PackageReference Include="VL.NetTopologySuite" Version="0.0.11-alpha" />
     <ProjectReference Include="..\..\src\VL.PROJ\VL.PROJ.csproj" />
   </ItemGroup>
 

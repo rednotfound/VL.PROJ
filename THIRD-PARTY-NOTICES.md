@@ -1,7 +1,7 @@
 # Third-party notices
 
 VL.PROJ is MIT-licensed (see LICENSE). It ships the following inside its package, in
-`lib\net8.0`, each under its own licence. The full texts follow the table; they were taken on
+`lib\net10.0`, each under its own licence. The full texts follow the table; they were taken on
 2026-11-14 from each project's own repository.
 
 | file | what | licence | source |

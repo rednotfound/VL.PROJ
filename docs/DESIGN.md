@@ -26,10 +26,14 @@ Chosen on 2026-11-11 after two measurements:
    ProjNet was **177 m off without a word**, because the WKT it was given had no TOWGS84.
 2. **Inside vvvv 7.4:** SharpProj loads and transforms from a package's `lib\net8.0`. Without our
    own `ijwhost.dll` beside it, it fails with `FileNotFoundException … 找不到指定的模块`.
+3. **On .NET 10 (vvvv 8.0), 2026-12-23:** the same SharpProj 9.5001.295 (the newest on nuget.org;
+   its `netcoreapp` build) loads and transforms in a net10.0 process: the 48 tests pass. Without
+   `ijwhost.dll` 27 of them fail with the same `FileNotFoundException`. The shim now comes from
+   the .NET 10 apphost pack (10.0.13); the 8.0.34 one also loaded, but the shim follows the runtime.
 
 What that fixes about packaging:
 
-| file in `lib\net8.0` | why it is ours to ship |
+| file in `lib\net10.0` (`lib\net8.0` up to 0.0.2-alpha) | why it is ours to ship |
 |---|---|
 | `VL.PROJ.dll` | the nodes |
 | `SharpProj.dll` (the **win-x64 runtime** build, 7 MB) | C++/CLI. The `ref` build is a 5.7 MB stub that cannot run, so the project builds with `RuntimeIdentifier win-x64` |
@@ -123,7 +127,7 @@ ArcGIS, QGIS, Cesium and PROJ). The maintainer's decisions:
 
 - The SRID is not read: coordinates are longitude (X), latitude (Y). Other CRSs go through
   `Reproject` to 4326 first.
-- **Backend: GeographicLib.NET 2.3.2** (noelex, MIT, managed C#, no dependencies on net8.0), a
+- **Backend: GeographicLib.NET 2.3.2** (noelex, MIT, managed C#, no dependencies on net8.0, the build net10.0 takes), a
   plain NuGet dependency in the nuspec and `VL.PROJ.vl`, as the siblings take theirs. Not bundled
   like SharpProj: it has nothing native that must sit beside it, and no type of it is on a pin.
   PROJ's own geodesic (geodesic.c, Karney's C port of the same library) is not reachable:
