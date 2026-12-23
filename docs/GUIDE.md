@@ -82,7 +82,7 @@ foot`), not only the short table VL.NetTopologySuite carries itself.
 
 | Patch | |
 |---|---|
-| `Explanation Overview of available nodes` | `Reproject` and `CRS`, one line each |
+| `Explanation Overview of available nodes` | all six nodes, one line each |
 | `HowTo Move a geometry to another CRS` | `Reproject`: the Dutch grid to longitude and latitude |
 | `HowTo Look up a CRS` | `CRS`: a name, its units and where it is meant to be used |
 | `HowTo Measure on the earth` | the (Geodesic) nodes beside the planar ones |

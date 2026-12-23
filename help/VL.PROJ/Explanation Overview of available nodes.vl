@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="JtKrkb251HjmIuSReBPlO1" Bounds="60,95,700,46" ShowValueBox="true" isIOBox="true" Value="Moves NetTopologySuite geometry between coordinate reference systems with PROJ. The CRS travels with the geometry as its SRID.">
+          <Pad Id="JtKrkb251HjmIuSReBPlO1" Bounds="60,95,700,64" ShowValueBox="true" isIOBox="true" Value="Moves NetTopologySuite geometry between coordinate reference systems with PROJ. The CRS travels with the geometry as its SRID. The (Geodesic) nodes measure on the earth, from longitude and latitude.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -86,6 +86,76 @@
             <Pin Id="AFXKT1dOHgkj4RimztQevK" Name="Error Message" Kind="OutputPin" />
           </Node>
           <Pad Id="GqNzwciqIfedTkeHwJ3GK0" Bounds="240,262,420,26" ShowValueBox="true" isIOBox="true" Value="&lt; Says what an EPSG code is: name, units, area of use.">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="60,314,120,19" Id="TXMamnZak1FA8HdmsPpHMg">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Distance (Geodesic)" />
+            </p:NodeReference>
+            <Pin Id="LZuUlMUKXQyKNlf2KY7zNw" Name="A" Kind="InputPin" />
+            <Pin Id="Cq1BdGbBeWBJEgaiHFtFOt" Name="B" Kind="InputPin" />
+            <Pin Id="THUbaovtAhY4ANPM6tMQGy" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="DMlPuIdjkdiSwsJGhASExL" Bounds="240,314,480,26" ShowValueBox="true" isIOBox="true" Value="&lt; Metres on the earth between two places in longitude and latitude.">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="60,366,120,19" Id="VgRBzKHpcCuqMZyUJjXj0B">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Length (Geodesic)" />
+            </p:NodeReference>
+            <Pin Id="EdHc99gtS0l3RlgVPzap6B" Name="Geometry" Kind="InputPin" />
+            <Pin Id="VVPNiIQ4AZ93NjV6piGULq" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="DRz4LNtia9Lsp0YPViUYRP" Bounds="240,366,480,26" ShowValueBox="true" isIOBox="true" Value="&lt; The length of a line on the earth, in metres.">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="60,418,120,19" Id="EqYwfFq5QG1HT7DEUUzU7S">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Area (Geodesic)" />
+            </p:NodeReference>
+            <Pin Id="GhF7yveZ4YrYvwzKsMC6i7" Name="Geometry" Kind="InputPin" />
+            <Pin Id="QUN4Up5OpHwdu7ivEdmHZJ" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Dcw3OTHCICk0nhhpnsR2Vy" Bounds="240,418,480,26" ShowValueBox="true" isIOBox="true" Value="&lt; The area of a polygon on the earth, in square metres.">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="60,470,120,19" Id="A58C1n83Wx3nHdMRM24lnY">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Densify (Geodesic)" />
+            </p:NodeReference>
+            <Pin Id="HAL4RS4NGMT0Szu7a1ZTWy" Name="Geometry" Kind="InputPin" />
+            <Pin Id="VHRCscZGxUZ5WMVQ7vwq7H" Name="Spacing" Kind="InputPin" />
+            <Pin Id="Vi7WVFQV1aIy9XRrUfWu1T" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FbcAQRzsYmFGoVgVolpgmX" Bounds="240,470,480,26" ShowValueBox="true" isIOBox="true" Value="&lt; Adds points along the earth's shortest path.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
