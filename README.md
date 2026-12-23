@@ -2,7 +2,7 @@
 
 Coordinate transformation for NetTopologySuite geometry in vvvv gamma, with [PROJ](https://proj.org), the engine QGIS, GDAL and PostGIS use:
 
-* `Reproject`: moves a geometry from the coordinate system its SRID names to another EPSG code, and says how accurate that is
+* `Reproject`: moves a geometry from the coordinate system its SRID names to another EPSG code, and says how accurate that is and whether it lies where that system is meant to be used
 * `CRS`: an EPSG code's name, units, and the area it is meant for
 * `Distance (Geodesic)`, `Length (Geodesic)`, `Area (Geodesic)`: metres and square metres on the earth from longitude and latitude, on the WGS84 ellipsoid
 * `Densify (Geodesic)`: points along the earth's shortest path, so a long line follows the great circle

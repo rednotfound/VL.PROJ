@@ -60,11 +60,13 @@
             <Pin Id="QccIecvUD4usrFE69f71LU" Name="Units" Kind="OutputPin" />
             <Pin Id="Q4PWfyPO9iMmhApVJt4s8K" Name="Area Of Use" Kind="OutputPin" />
             <Pin Id="DSkbCPqiuyuLx4ja442d7t" Name="Success" Kind="OutputPin" />
+            <Pin Id="IeZwJfh0ubOTDLleOJH3jA" Name="Error Message" Kind="OutputPin" />
           </Node>
           <Pad Id="FFmX6l1KH9I2vnEhFAhbCZ" Comment="" Bounds="60,260,500,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="VugkUdqrMJ9QGqkkZZcgoo" Comment="Is Geographic" Bounds="60,295,35,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="HGt9dV0Cmr9ctHFY4OUWzG" Comment="Units" Bounds="60,325,120,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="HN2GxEwX7Coz8HBL7pFnL2" Comment="Success" Bounds="60,355,35,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="GDoLL42z0Po6dGNooYZVYS" Comment="Error Message" Bounds="60,385,400,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="NkR3ZC7JlZ1u9OLi0m3YnA" Bounds="840,290,320,62" ShowValueBox="true" isIOBox="true" Value="&lt; Geographic means longitude and latitude in degrees; otherwise a projected system, usually in metres.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
@@ -92,6 +94,7 @@
           <Fragment Id="IT8sUm5UCMKYgczsDcSRBJ" Patch="ML9RS6hJaAKW8wAcrhiOdq" Enabled="true" />
         </ProcessDefinition>
         <Link Id="PGjjNeFOwOfqYNYmmnoa9b" Ids="FSBrJZbFqKKGY2jh1FiSiT,D6Nd01TIGYJZIQdSF88l6d" />
+        <Link Id="Mxt2bIYgwsBdgkhpF5JxYD" Ids="IeZwJfh0ubOTDLleOJH3jA,GDoLL42z0Po6dGNooYZVYS" />
         <Link Id="Nvq6PhQQFxAvaNPI2PzBMB" Ids="UBy74Ds8SgJSXLWzf3HJS7,FFmX6l1KH9I2vnEhFAhbCZ" />
         <Link Id="V7YePUnfMISFBX0SYtNWtd" Ids="GYkRSuDGx9DjWYxFLLYrTF,VugkUdqrMJ9QGqkkZZcgoo" />
         <Link Id="HiGdk98GuWksTefAI35NQ8" Ids="QccIecvUD4usrFE69f71LU,HGt9dV0Cmr9ctHFY4OUWzG" />

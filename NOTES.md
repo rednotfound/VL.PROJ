@@ -2,6 +2,13 @@
 
 The failure log: what went wrong here, and what it cost, before touching the same code again.
 
+## 2026-12-23 - Reproject's Message became Error Message and In Area Of Use
+
+- **Why:** the family's rule since 2026-12-09, `Success` then `Error Message` last, the message empty on success.
+  Reproject's Message also warned, on success, of coordinates outside a CRS's area; dropping that would have made
+  finite nonsense silent (3857 at latitude 89), so it is a bool output. `NodeShapeTests` now holds the shape.
+- **CRS wrote its error into Name.** A patch showing Name showed the error as a name; it is Error Message now.
+
 ## 2026-12-23 - the move to vvvv gamma 8.0 (branch `chore/vvvv8`, issue #8)
 
 - **Why:** VL.Globe (8.0) is to depend on VL.PROJ for the (Geodesic) nodes. Done as VL.Globe did on
