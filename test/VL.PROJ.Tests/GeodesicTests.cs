@@ -264,6 +264,97 @@ public class GeodesicTests
         Assert.NotSame(line.Coordinates[0], c[0]);
     }
 
+    // ── Densify (Geodesic) at the antimeridian ───────────────────────────────
+
+    static LineString[] Parts(Geometry g) => g switch
+    {
+        LineString line => [line],
+        _ => ((MultiLineString)g).Geometries.Cast<LineString>().ToArray(),
+    };
+
+    // What holds for every cut: longitudes in range, no jump within a part, and each part starts where
+    // the one before it ended, on the other side.
+    static LineString[] CheckedParts(string wkt, double spacing)
+    {
+        var input = G(wkt);
+        input.SRID = 4326;
+        var result = GeodesicNodes.DensifyGeodesic(input, spacing);
+        Assert.Equal(4326, result.SRID);
+        var parts = Parts(result);
+        foreach (var part in parts)
+        {
+            var c = part.Coordinates;
+            Assert.True(c.Length >= 2);
+            Assert.All(c, p => Assert.InRange(p.X, -180, 180));
+            for (int i = 1; i < c.Length; i++) Assert.True(Math.Abs(c[i].X - c[i - 1].X) <= 180, $"{c[i - 1]} -> {c[i]}");
+        }
+        Assert.Equal(GeodesicNodes.LengthGeodesic(input), GeodesicNodes.LengthGeodesic(result), 1.0);
+        return parts;
+    }
+
+    [Theory]
+    [InlineData(100_000)]
+    [InlineData(1e9)]   // no point to add, still cut
+    public void Densify_cuts_Tokyo_San_Francisco_at_the_antimeridian(double spacing)
+    {
+        var parts = CheckedParts("LINESTRING (139.78 35.55, -122.38 37.62)", spacing);
+        Assert.Equal(2, parts.Length);
+        var (end, start) = (parts[0].EndPoint.Coordinate, parts[1].StartPoint.Coordinate);
+        Assert.Equal((180.0, -180.0), (end.X, start.X));
+        Assert.Equal(end.Y, start.Y);
+        Assert.Equal(new Coordinate(139.78, 35.55), parts[0].StartPoint.Coordinate);
+        Assert.Equal(new Coordinate(-122.38, 37.62), parts[1].EndPoint.Coordinate);
+        // On the geodesic, not on the straight line between the ends (36.4 there): the two distances add up.
+        Assert.True(end.Y > 45, $"cut at {end.Y}");
+    }
+
+    [Fact]
+    public void Densify_cuts_westwards_too_and_there_and_back_in_three()
+    {
+        var west = CheckedParts("LINESTRING (-122.38 37.62, 139.78 35.55)", 100_000);
+        Assert.Equal((-180.0, 180.0), (west[0].EndPoint.X, west[1].StartPoint.X));
+        Assert.Equal(3, CheckedParts("LINESTRING (179 0, -179 1, 179 2)", 50_000).Length);
+        // Fiji written past 180, as some data has it.
+        Assert.Equal(2, CheckedParts("LINESTRING (178 -17, 182 -17)", 50_000).Length);
+    }
+
+    [Theory]
+    [InlineData("LINESTRING (-0.1278 51.5074, -74.006 40.7128)", 1)]
+    [InlineData("LINESTRING (180 0, 180 10)", 1)]               // along it
+    [InlineData("LINESTRING (180 0, -180 10)", 1)]              // the same meridian, two names
+    [InlineData("LINESTRING (170 0, 180 5)", 1)]                // up to it
+    [InlineData("LINESTRING (170 0, -180 5)", 1)]
+    [InlineData("LINESTRING (180 0, -170 5)", 1)]               // away from it
+    [InlineData("LINESTRING (170 0, 180 5, 170 10)", 1)]        // touches it and returns
+    [InlineData("LINESTRING (170 0, 180 5, -170 10)", 2)]       // crosses it at a vertex
+    [InlineData("LINESTRING (170 0, -180 5, -180 10, -170 15)", 2)]
+    [InlineData("LINESTRING (170 80, -10 80)", 1)]              // over the pole
+    [InlineData("LINESTRING (0 0, 180 0)", 1)]                  // antipodes, over the pole as well
+    [InlineData("LINESTRING (180 5, 180 5)", 1)]
+    public void Densify_at_180_itself_leaves_no_stub(string wkt, int parts)
+    {
+        Assert.Equal(parts, CheckedParts(wkt, 100_000).Length);
+        Assert.Equal(parts, CheckedParts(wkt, 1e9).Length);
+    }
+
+    [Fact]
+    public void Densify_cuts_lines_in_collections_interpolates_Z_and_leaves_polygons()
+    {
+        var multi = (MultiLineString)GeodesicNodes.DensifyGeodesic(G("MULTILINESTRING ((0 0, 1 0), (179 0, -179 0))"), 50_000);
+        Assert.Equal(3, multi.NumGeometries);
+
+        var mixed = GeodesicNodes.DensifyGeodesic(G("GEOMETRYCOLLECTION (POINT (1 1), LINESTRING (179 0, -179 0))"), 50_000);
+        Assert.IsType<global::NetTopologySuite.Geometries.Point>(mixed.GetGeometryN(0));
+        Assert.IsType<MultiLineString>(mixed.GetGeometryN(1));
+
+        var z = Parts(GeodesicNodes.DensifyGeodesic(G("LINESTRING Z (179 0 0, -179 0 100)"), 1e9));
+        Assert.Equal(50, z[0].EndPoint.Coordinate.Z, 1e-6);
+        Assert.Equal(50, z[1].StartPoint.Coordinate.Z, 1e-6);
+
+        Assert.IsType<Polygon>(GeodesicNodes.DensifyGeodesic(G("POLYGON ((179 0, -179 0, -179 1, 179 1, 179 0))"), 50_000));
+        Assert.IsType<LineString>(GeodesicNodes.DensifyGeodesic(G("LINESTRING (179 0, -179 0)"), 0));   // 0 changes nothing
+    }
+
     // ── Every node, every awkward geometry: never throws, never null, never slow ──
     // VL.NetTopologySuite's RobustnessTests corpus (2026-12-12), held here for these four nodes;
     // VL.PROJ has no reflection-wide robustness test of its own.

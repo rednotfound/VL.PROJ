@@ -123,7 +123,7 @@ ArcGIS, QGIS, Cesium and PROJ). The maintainer's decisions:
 | `Distance (Geodesic)` | A, B : Coordinate | Result, metres; NaN when one is missing or not a position |
 | `Length (Geodesic)` | Geometry | Result, metres: every line, a polygon's rings with its holes |
 | `Area (Geodesic)` | Geometry | Result, m²: holes subtracted, parts summed, either winding |
-| `Densify (Geodesic)` | Geometry, Spacing (metres) | Output: each segment cut into equal pieces along the geodesic, at most 100,000 points added; 0 changes nothing; not split at the antimeridian |
+| `Densify (Geodesic)` | Geometry, Spacing (metres) | Output: each segment cut into equal pieces along the geodesic, at most 100,000 points added; 0 changes nothing; a line is cut at the antimeridian (RFC 7946, 3.1.9), a polygon is not |
 
 - The SRID is not read: coordinates are longitude (X), latitude (Y). Other CRSs go through
   `Reproject` to 4326 first.
