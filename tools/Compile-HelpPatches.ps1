@@ -122,6 +122,10 @@ if ($patches.Count -eq 0) { throw "No help patch matches -Patch '$Patch'" }
 $OurNodes = @{
     'Reproject' = 'ProjNodes.Reproject('
     'CRS'       = 'ProjNodes.CRS('
+    'Distance (Geodesic)' = 'GeodesicNodes.DistanceGeodesic('
+    'Length (Geodesic)'   = 'GeodesicNodes.LengthGeodesic('
+    'Area (Geodesic)'     = 'GeodesicNodes.AreaGeodesic('
+    'Densify (Geodesic)'  = 'GeodesicNodes.DensifyGeodesic('
 }
 
 # VL.NetTopologySuite's nodes the help makes and reads geometry with. Not ours, but a help patch
@@ -135,6 +139,8 @@ $DependencyNodes = @{
         'SRID'            = 'GeometryNodes.SRID('
         'Point'           = 'GeometryNodes.Point('
         'Coordinate'      = 'GeometryNodes.Coordinate('
+        'Length'          = 'GeometryNodes.Length('
+        'Area'            = 'GeometryNodes.Area('
     }
 }
 

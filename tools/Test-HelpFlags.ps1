@@ -13,7 +13,9 @@
     The nodes are read from the BUILT assembly, not the source: the public static methods of its
     public types, which is what [ImportAsIs] turns into nodes. Engine and Wgs84 have public static
     methods too, but are internal classes, and a source grep would have counted them.
-    Not yet handled, because VL.PROJ has none: [Name("...")] renames and [ProcessNode] classes.
+    A [Name("...")] on a method is the node's name (read from the attribute's blob since 2026-12-23,
+    when the (Geodesic) nodes brought the first ones). Not yet handled, because VL.PROJ has none:
+    [ProcessNode] classes.
 
 .EXAMPLE
     .\build.ps1 ; .\tools\Test-HelpFlags.ps1
@@ -38,7 +40,22 @@ try {
             $public = ($m.Attributes -band [Reflection.MethodAttributes]::MemberAccessMask) -eq [Reflection.MethodAttributes]::Public
             $static = ($m.Attributes -band [Reflection.MethodAttributes]::Static) -ne 0
             $special = ($m.Attributes -band [Reflection.MethodAttributes]::SpecialName) -ne 0
-            if ($public -and $static -and -not $special) { $md.GetString($m.Name) }
+            if (-not ($public -and $static -and -not $special)) { continue }
+            # [Name("Length (Geodesic)")]: VL shows that name, and a patch's Choice carries it. The
+            # blob of a one-string attribute is 01 00, the string (compressed length + UTF-8), 00 00.
+            $name = $md.GetString($m.Name)
+            foreach ($ah in $m.GetCustomAttributes()) {
+                $a = $md.GetCustomAttribute($ah)
+                if ($a.Constructor.Kind -ne [System.Reflection.Metadata.HandleKind]::MemberReference) { continue }
+                $ctor = $md.GetMemberReference([System.Reflection.Metadata.MemberReferenceHandle]$a.Constructor)
+                if ($ctor.Parent.Kind -ne [System.Reflection.Metadata.HandleKind]::TypeReference) { continue }
+                $type = $md.GetTypeReference([System.Reflection.Metadata.TypeReferenceHandle]$ctor.Parent)
+                if ($md.GetString($type.Name) -ne 'NameAttribute') { continue }
+                $blob = $md.GetBlobReader($a.Value)
+                [void]$blob.ReadUInt16()
+                $name = $blob.ReadSerializedString()
+            }
+            $name
         }
     }
 }

@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document xmlns:p="property" xmlns:r="reflection" Id="GqqODDV33fzU7nFCl4NhLG" LanguageVersion="2025.7.4" Version="0.128">
+  <NugetDependency Id="C9TmsZxYGSrIFeatD17ScY" Location="VL.CoreLib" Version="2025.7.4" />
+  <NugetDependency Id="EtmDbhz9AoGDXChVkakgdb" Location="VL.PROJ" Version="0.0.0" />
+  <Patch Id="KatOq99iHOVWM7HhqJzu0C">
+    <Canvas Id="MsocLrUCJT8rrXdNPwcJlP" DefaultCategory="Main" BordersChecked="false" CanvasType="FullCategory" />
+    <!--
+
+    ************************ Application ************************
+
+-->
+    <Node Name="Application" Bounds="100,100" Id="J5IxrBpo5VELolhLHiQO6F">
+      <p:NodeReference>
+        <Choice Kind="ContainerDefinition" Name="Process" />
+        <CategoryReference Kind="Category" Name="Primitive" />
+      </p:NodeReference>
+      <Patch Id="Nb9TKEHfar7yRpaSHhGlx2">
+        <Canvas Id="EFlQHA4sYUHAnid8Dov4rH" CanvasType="Group">
+          <Pad Id="NxmD114QbCWwXxKSRLC8XK" Bounds="60,40,400,41" ShowValueBox="true" isIOBox="true" Value="Measure on the earth">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">20</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="IdbvCNXHc6pFa8qR3Ql2yj" Bounds="60,95,780,80" ShowValueBox="true" isIOBox="true" Value="On longitude and latitude, VL.NetTopologySuite's Length, Area and Distance answer in degrees. The (Geodesic) nodes answer in metres and square metres on the earth: they measure along the WGS84 ellipsoid, as QGIS and PROJ do. Coordinates are longitude (X) then latitude (Y); data in another CRS goes through Reproject to 4326 first. Densify (Geodesic) adds points along the shortest path, so the line from London to New York bends north of the straight one.">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="LYRuycLAKFDa0U0a84autW" Comment="" Bounds="60,195,470,15" ShowValueBox="true" isIOBox="true" Value="LINESTRING (-0.1278 51.5074, -74.006 40.7128)">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="60,230,65,19" Id="Ueqshrdbiu0tA7ooWAz4x9">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.IO" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="FromWKT" />
+            </p:NodeReference>
+            <Pin Id="BlaAzkyQ6UHlt2n5omDQ8o" Name="WKT" Kind="InputPin" />
+            <Pin Id="A2D5mkIEWHQepXFtp6VUrf" Name="Factory" Kind="InputPin" />
+            <Pin Id="S0Wnxqx6P647KpUaO97CSE" Name="Result" Kind="OutputPin" />
+            <Pin Id="ETRpeSHdFM9vVfj1ZoCaCR" Name="Success" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="60,280,65,19" Id="IsWPAn4E1C49PRXgSqG0ib">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.Geometry" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Length" />
+            </p:NodeReference>
+            <Pin Id="D4C6ZF5WqOziHmkWIPLKnQ" Name="Geometry" Kind="InputPin" />
+            <Pin Id="NAgupUDHGa7UtO6b8tqIxT" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="IugltzYkslD6zW4pEBem5u" Comment="degrees" Bounds="60,310,80,15" ShowValueBox="true" isIOBox="true" />
+          <Node Bounds="230,280,115,19" Id="AHoMIw8zv8UYFKqkbwMwcI">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Length (Geodesic)" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="MDwXZrWNjRunbDNjPfdmB5" Name="Geometry" Kind="InputPin" />
+            <Pin Id="UTU3ZDVh1r4i7Tw0qYZA4g" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="R34dRv5UakstQ9sZ1s9K26" Comment="metres" Bounds="230,310,100,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="I87WbaQULqaLUAzE7va4mg" Comment="Spacing" Bounds="380,345,80,15" ShowValueBox="true" isIOBox="true" Value="500000">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float64" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="230,380,165,19" Id="N6EIz0LSZy19lxck0qXtMl">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Densify (Geodesic)" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="RKsD1xnBMM5NkCpaR6MSoO" Name="Geometry" Kind="InputPin" />
+            <Pin Id="GzMEH4cenf2A9m9xFIdKvf" Name="Spacing" Kind="InputPin" />
+            <Pin Id="UDN0pnw43ejPVbUg3jjJbl" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="S7nhCkbDioG5TW2AOx3Ind" Comment="" Bounds="60,430,150,120" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="OWDymCjBwxDpkANuQUhAOo" Comment="" Bounds="230,430,240,120" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="KfWOtazeIMvENpqSC3cqUe" Comment="X" Bounds="620,195,60,15" ShowValueBox="true" isIOBox="true" Value="-0.1278">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float64" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="HjRIFgGfyJhce0OcsCsNpI" Comment="Y" Bounds="700,195,60,15" ShowValueBox="true" isIOBox="true" Value="51.5074">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float64" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="JTjmoit1nSOkNXAjFRrZKr" Comment="X" Bounds="800,195,60,15" ShowValueBox="true" isIOBox="true" Value="-74.006">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float64" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="FJWBn2bDPg3cqRpaFXdrtW" Comment="Y" Bounds="880,195,60,15" ShowValueBox="true" isIOBox="true" Value="40.7128">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float64" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="620,230,75,19" Id="Icf9K9EKwIyub92iBkrL2c">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.Geometry" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Coordinate" />
+            </p:NodeReference>
+            <Pin Id="Jf8Yde53KmFJ2apw0N8Ulb" Name="X" Kind="InputPin" />
+            <Pin Id="Rbqk4OCwCydYPT5LiHmgTN" Name="Y" Kind="InputPin" />
+            <Pin Id="EmRdkkyoLoOO65C9TfT4Cm" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="800,230,75,19" Id="TkzxK8sKGO6cpzsCUtwLAc">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.Geometry" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Coordinate" />
+            </p:NodeReference>
+            <Pin Id="HAVw7Z61BJeLgAvPOr70gm" Name="X" Kind="InputPin" />
+            <Pin Id="CIUA2M5epfON22Xnyut65J" Name="Y" Kind="InputPin" />
+            <Pin Id="TdqipGlYZAkj6EmMIicF0T" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="620,280,195,19" Id="UQkMGUoEvhAtfMqbBupmqB">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Distance (Geodesic)" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="PhrI0GnckzkaDRcfURMstE" Name="A" Kind="InputPin" />
+            <Pin Id="QeEyxN7erJnO3XnLiRZ8Rn" Name="B" Kind="InputPin" />
+            <Pin Id="QlrEAw9ccgfuXzTjmOduxg" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="QsHyrS2yLKxzjddU14gdYm" Comment="metres" Bounds="620,310,100,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="RQWuV2xF9bgArmZRZJnx67" Comment="" Bounds="620,380,300,15" ShowValueBox="true" isIOBox="true" Value="POLYGON ((0 0, 1 0, 1 1, 0 1, 0 0))">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="620,415,65,19" Id="IauHuT7U5ZiqNid6XJ8Qgv">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.IO" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="FromWKT" />
+            </p:NodeReference>
+            <Pin Id="KtdWjxEA2tzPU2UVDIFv27" Name="WKT" Kind="InputPin" />
+            <Pin Id="FTOt750ndXkbic9d1yOs26" Name="Factory" Kind="InputPin" />
+            <Pin Id="HNWGFcEvNAFw2MIZ6Fdszf" Name="Result" Kind="OutputPin" />
+            <Pin Id="CTniZfoSwLqrt5w5E5s6P5" Name="Success" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="620,465,65,19" Id="RZJFHly5zcSbDbRt3Hq2Ug">
+            <p:NodeReference LastCategoryFullName="NetTopologySuite.Geometry" LastDependency="VL.NetTopologySuite.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Area" />
+            </p:NodeReference>
+            <Pin Id="UZM8EznjgE1eb7SsztO6mF" Name="Geometry" Kind="InputPin" />
+            <Pin Id="KtOT8JnavIcxyDxAZ3StSE" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="BsT1ni2NazUoqUWdmMHXh2" Comment="square degrees" Bounds="620,495,80,15" ShowValueBox="true" isIOBox="true" />
+          <Node Bounds="760,465,105,19" Id="SucOD0JYsBeuuzot1rvbFx">
+            <p:NodeReference LastCategoryFullName="PROJ" LastDependency="VL.PROJ.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Area (Geodesic)" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="JYtYDp48p0Qv0N2kVqfykB" Name="Geometry" Kind="InputPin" />
+            <Pin Id="Eog8BwqIE5dAT4TxKyj2lG" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="MQAvd3zZlPL8SfPkr872d6" Comment="square metres" Bounds="760,495,120,15" ShowValueBox="true" isIOBox="true" />
+        </Canvas>
+        <Patch Id="B85ajdqyAtDTCRFNg1lI1J" Name="Create" />
+        <Patch Id="DVpLkazoOW0YVsRAVfzdTQ" Name="Update" />
+        <ProcessDefinition Id="CuyfAtu5pjJGywmuVfobIV">
+          <Fragment Id="RdjG9kzhpZygyfDbRCTwbz" Patch="B85ajdqyAtDTCRFNg1lI1J" Enabled="true" />
+          <Fragment Id="CXFgBZOrojhOXUcYqdkzWL" Patch="DVpLkazoOW0YVsRAVfzdTQ" Enabled="true" />
+        </ProcessDefinition>
+        <Link Id="AcPYHJiJMc3etqdw6VrGnh" Ids="LYRuycLAKFDa0U0a84autW,BlaAzkyQ6UHlt2n5omDQ8o" />
+        <Link Id="EcDB44Ka9cWfuty6oKL4Q8" Ids="S0Wnxqx6P647KpUaO97CSE,D4C6ZF5WqOziHmkWIPLKnQ" />
+        <Link Id="L4tS5alNNM4PzMsUE3jwIi" Ids="NAgupUDHGa7UtO6b8tqIxT,IugltzYkslD6zW4pEBem5u" />
+        <Link Id="VbdA8dPr92JToiqzj5Lrav" Ids="S0Wnxqx6P647KpUaO97CSE,MDwXZrWNjRunbDNjPfdmB5" />
+        <Link Id="IgwHoR0OzuS5VL13gT3vcd" Ids="UTU3ZDVh1r4i7Tw0qYZA4g,R34dRv5UakstQ9sZ1s9K26" />
+        <Link Id="BUNK7tXukT1rdRuhewcYey" Ids="S0Wnxqx6P647KpUaO97CSE,RKsD1xnBMM5NkCpaR6MSoO" />
+        <Link Id="DTOVne2sqOzlCtEwBpS98G" Ids="I87WbaQULqaLUAzE7va4mg,GzMEH4cenf2A9m9xFIdKvf" />
+        <Link Id="Dsdjo0yuTOT75xdr8GbWVh" Ids="S0Wnxqx6P647KpUaO97CSE,S7nhCkbDioG5TW2AOx3Ind" />
+        <Link Id="TSRW5Df7lyeh1ydSHObBKV" Ids="UDN0pnw43ejPVbUg3jjJbl,OWDymCjBwxDpkANuQUhAOo" />
+        <Link Id="VQQyQaPiOdfl9V2alwKyTD" Ids="KfWOtazeIMvENpqSC3cqUe,Jf8Yde53KmFJ2apw0N8Ulb" />
+        <Link Id="UgHeYl0hmrUsaA64gDHfQK" Ids="HjRIFgGfyJhce0OcsCsNpI,Rbqk4OCwCydYPT5LiHmgTN" />
+        <Link Id="Rdy03UioStc1ZL0XPzTcqi" Ids="JTjmoit1nSOkNXAjFRrZKr,HAVw7Z61BJeLgAvPOr70gm" />
+        <Link Id="CI6Ib1JTasJwppn1ozae7R" Ids="FJWBn2bDPg3cqRpaFXdrtW,CIUA2M5epfON22Xnyut65J" />
+        <Link Id="B3VtyefNPLoSEuoRbrDyzC" Ids="EmRdkkyoLoOO65C9TfT4Cm,PhrI0GnckzkaDRcfURMstE" />
+        <Link Id="MCSten5HioTMataEAoSPD1" Ids="TdqipGlYZAkj6EmMIicF0T,QeEyxN7erJnO3XnLiRZ8Rn" />
+        <Link Id="Fck1TwgGlZOWIgauQAnIKb" Ids="QlrEAw9ccgfuXzTjmOduxg,QsHyrS2yLKxzjddU14gdYm" />
+        <Link Id="BY3nv4KD5OwIxSvBJURKD8" Ids="RQWuV2xF9bgArmZRZJnx67,KtdWjxEA2tzPU2UVDIFv27" />
+        <Link Id="N1DjQv6Qy1MehcjiYKb7lr" Ids="HNWGFcEvNAFw2MIZ6Fdszf,UZM8EznjgE1eb7SsztO6mF" />
+        <Link Id="D7uyf00G6FnSloI7irldrS" Ids="KtOT8JnavIcxyDxAZ3StSE,BsT1ni2NazUoqUWdmMHXh2" />
+        <Link Id="UkERbLaAsTWHFFqKQEfimQ" Ids="HNWGFcEvNAFw2MIZ6Fdszf,JYtYDp48p0Qv0N2kVqfykB" />
+        <Link Id="UPA0LWvbQGh1hZRhP18p9s" Ids="Eog8BwqIE5dAT4TxKyj2lG,MQAvd3zZlPL8SfPkr872d6" />
+      </Patch>
+    </Node>
+  </Patch>
+  <NugetDependency Id="HcI3ekPGZ0y4LaAQQOnboo" Location="VL.NetTopologySuite" Version="0.0.0" />
+</Document>

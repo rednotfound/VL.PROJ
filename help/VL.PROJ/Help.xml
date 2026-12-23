@@ -12,4 +12,7 @@
 		<VLDocument link="HowTo Move a geometry to another CRS.vl" tags="reproject,transform,crs,srid,epsg,wgs84,4326,rdnew,28992,webmercator,3857,utm,lonlat,projection,accuracy" />
 		<VLDocument link="HowTo Look up a CRS.vl" tags="crs,epsg,srid,name,units,areaofuse,geographic,projected,degree,metre" />
 	</Topic>
+	<Topic title="Measuring on the earth">
+		<VLDocument link="HowTo Measure on the earth.vl" tags="geodesic,distance,length,area,densify,metres,meters,ellipsoid,wgs84,karney,greatcircle,lonlat,measure" />
+	</Topic>
 </Pack>
