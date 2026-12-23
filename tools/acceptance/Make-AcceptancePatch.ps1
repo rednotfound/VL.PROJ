@@ -1,17 +1,18 @@
 # Builds scratch\Acceptance Delft on OSM.vl - VL.PROJ's first acceptance test (2026-11-11, passed).
 # Steps:
-#   1. python -I tools\acceptance\cityjson_footprints.py D:\2026_Projects\vl-cityjson\data\9-284-556.city.json scratch\delft-footprints.wkt 85065 446394 200
+#   1. python -I tools\acceptance\cityjson_footprints.py ..\vl-cityjson\data\9-284-556.city.json scratch\delft-footprints.wkt 85065 446394 200
 #   2. this script
 #   3. open the patch in vvvv with these repositories: vl-proj, vl-nettopologysuite and vl-mapsui (each dist;deps)
+# Written for the VL.Mapsui of 2026-11: its Map pins Initial Center Longitude / Latitude are one Coordinate since 0.1.0-alpha, so the centre must be set by hand now.
 # Pass: the red 3D BAG footprints sit exactly on OpenStreetMap's buildings (OSM NL imported BAG).
 # Acceptance patch (scratch, never committed): 44 3D BAG footprints in Delft, RD New (EPSG:28992),
 # through VL.PROJ's Reproject to WGS 84, drawn by VL.Mapsui over OpenStreetMap. OSM's Dutch building
 # outlines were imported from the same BAG, so a right transform makes them coincide.
 $ErrorActionPreference = 'Stop'
-Set-Location 'D:\2026_Projects\vl-proj'
+Set-Location ($RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)   # this repository
 . .\tools\HelpPatchGen.ps1
-$scratch = 'D:\2026_Projects\vl-proj\scratch'
-$out = 'D:\2026_Projects\vl-proj\scratch\Acceptance Delft on OSM.vl'
+$scratch = Join-Path $RepoRoot 'scratch'
+$out = Join-Path $scratch 'Acceptance Delft on OSM.vl'
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 $footprints = [IO.File]::ReadAllText("$scratch\delft-footprints.wkt")
 
@@ -33,8 +34,8 @@ function Copy-Node([string]$file, [string]$category, [string]$name, [string]$bou
     [pscustomobject]@{ Xml = $xml; Pins = $pins }
 }
 
-$showMap = 'D:\2026_Projects\vl-mapsui\help\VL.Mapsui\HowTo Show a map.vl'
-$drawGeo = 'D:\2026_Projects\vl-mapsui\help\VL.Mapsui\HowTo Draw a geometry.vl'
+$showMap = Join-Path $RepoRoot '..\vl-mapsui\help\VL.Mapsui\HowTo Show a map.vl'
+$drawGeo = Join-Path $RepoRoot '..\vl-mapsui\help\VL.Mapsui\HowTo Draw a geometry.vl'
 
 $d = New-Doc
 Heading $d 60 40 'Acceptance: 3D BAG in Delft on OpenStreetMap'

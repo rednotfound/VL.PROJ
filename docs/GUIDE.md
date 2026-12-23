@@ -6,9 +6,9 @@ built. The short one is the [README](../README.md).
 **Coordinate transformation for NetTopologySuite geometry in [vvvv gamma](https://vvvv.org), with
 [PROJ](https://proj.org)** — the engine QGIS, GDAL and PostGIS use.
 
-> **Status: `0.0.1-alpha` on nuget.org since 2026-11-14 — the first release, a prerelease, early,
-> and it works.** Two nodes, `Reproject` and `CRS`, in the category `PROJ`; 30 tests, 3 help
-> patches, every node opens one on **F1**. Seen working in vvvv gamma 7.4: 44 building footprints
+> **Status: `0.0.3-alpha`, a prerelease, early, and it works.** For vvvv gamma 8.0; 0.0.2-alpha is the
+> last for 7.4. Six nodes in the category `PROJ`, 4 help patches, every node opens one on **F1**.
+> Seen working in vvvv gamma 7.4 (2026-11-11): 44 building footprints
 > from the Dutch grid (EPSG:28992) moved to longitude and latitude sit exactly on OpenStreetMap's
 > buildings at TU Delft ([the picture](acceptance-delft-2026-11-11.png)).
 >
@@ -20,7 +20,7 @@ built. The short one is the [README](../README.md).
 
 ## Install and your first transformation
 
-**1. Install.** In vvvv gamma 7.x: Quad menu → **Manage Nugets → Commandline**, then
+**1. Install.** In vvvv gamma 8.0 or newer: Quad menu → **Manage Nugets → Commandline**, then
 
 ```
 nuget install VL.PROJ -pre
@@ -50,7 +50,7 @@ means "unset" and is refused, never guessed.
 
 **4. Updating.** Run the same command again and restart vvvv. Within about 30 minutes of a
 release NuGet may still remember the old version list; ask for the version by name
-(`-version 0.0.1-alpha`) or wait.
+(`-version 0.0.3-alpha`) or wait.
 
 ---
 
@@ -60,13 +60,16 @@ release NuGet may still remember the old version list; ask for the version by na
 
 | Node | in → out |
 |---|---|
-| `Reproject` | `Geometry`, To SRID → `Geometry` with the new SRID, **Success**, **Message**, **Accuracy** (metres, -1 when unknown) |
-| `CRS` | SRID → **Name**, **Is Geographic**, **Units**, **Area Of Use** (a lon/lat rectangle), **Success** |
+| `Reproject` | `Geometry`, To SRID → `Geometry` with the new SRID, **Accuracy** (metres, -1 when unknown), **In Area Of Use**, **Success**, **Error Message** |
+| `CRS` | SRID → **Name**, **Is Geographic**, **Units**, **Area Of Use** (a lon/lat rectangle), **Success**, **Error Message** |
+| `Distance (Geodesic)` | two `Coordinate`s in longitude and latitude → metres on the earth |
+| `Length (Geodesic)`, `Area (Geodesic)` | `Geometry` in longitude and latitude → metres, square metres |
+| `Densify (Geodesic)` | `Geometry`, Spacing in metres → `Geometry` with points along the shortest path |
 
 - **x is east, always.** Every coordinate system is used with its axes normalised, so EPSG:4326
   is longitude, latitude here, the way GeoJSON, Mapsui and most software write it.
 - **Never silent.** PROJ gives finite nonsense outside the area a CRS is meant for (latitude 89 in
-  Web Mercator is 30 million metres north), so `Message` warns when a coordinate is outside it.
+  Web Mercator is 30 million metres north), so `In Area Of Use` goes off when a coordinate is outside it.
   Only infinity or NaN fails.
 - **The input is never touched.** `Reproject` moves a copy.
 - **PROJ objects are built once and cached**, because a node runs sixty times a second.
@@ -79,9 +82,10 @@ foot`), not only the short table VL.NetTopologySuite carries itself.
 
 | Patch | |
 |---|---|
-| `Explanation Overview of available nodes` | both nodes, one line each |
+| `Explanation Overview of available nodes` | all six nodes, one line each |
 | `HowTo Move a geometry to another CRS` | `Reproject`: the Dutch grid to longitude and latitude |
 | `HowTo Look up a CRS` | `CRS`: a name, its units and where it is meant to be used |
+| `HowTo Measure on the earth` | the (Geodesic) nodes beside the planar ones |
 
 ## What it does not do
 
@@ -97,6 +101,7 @@ dotnet test test\VL.PROJ.Tests\VL.PROJ.Tests.csproj
 .\build.ps1                       # build + stage dist\
 .\pack.ps1                        # dist\feed\VL.PROJ.<version>.nupkg
 .\tools\Compile-HelpPatches.ps1   # vvvvc on every help patch, then reads the generated C#
+.\tools\Test-Patches.ps1          # each help patch compiled and run one frame in vvvv 8's runtime
 .\tools\Test-Install.ps1          # install the nupkg from dist\feed and compile the installed help
 ```
 

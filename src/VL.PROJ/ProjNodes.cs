@@ -13,6 +13,9 @@ namespace VL.PROJ;
 // travels with the data (docs/DESIGN.md, "The model"). An unknown SRID (0 or -1) is refused, not
 // guessed. On any failure the input comes back unchanged with Success false and a reason - the
 // same contract as VL.NetTopologySuite's FromWKT - so a patch can be wired before it is right.
+// Success and Error Message are the last two outputs, the family's rule since 2026-12-09. Until
+// 0.0.2-alpha there was a Message instead, which on success warned of coordinates outside the area
+// a system is meant for; Error Message is empty on success, so In Area Of Use carries that.
 // Its first parameter and its return are both Geometry, so VL names the output pin Output (the
 // family's fluent rule), like Buffer's.
 
@@ -31,25 +34,28 @@ public static class ProjNodes
     /// </remarks>
     /// <param name="geometry">The geometry, with the SRID of the CRS it is in.</param>
     /// <param name="toSRID">The EPSG code to move it to, for example 4326 for WGS 84 longitude and latitude.</param>
-    /// <param name="success">False when it could not be moved; the geometry then comes out unchanged.</param>
-    /// <param name="message">What was done, or why not.</param>
     /// <param name="accuracy">How accurate PROJ says the move is, in metres; -1 when unknown.</param>
+    /// <param name="inAreaOfUse">False when coordinates lie outside the area either system is meant for. They are moved all the same.</param>
+    /// <param name="success">False when it could not be moved; the geometry then comes out unchanged.</param>
+    /// <param name="errorMessage">Why it could not be moved. Empty when it was, or when there is no geometry.</param>
     /// <returns>The moved geometry, carrying the new SRID.</returns>
     public static Geometry? Reproject(
         Geometry? geometry,
         [Pin(Name = "To SRID")] int toSRID,
+        out double accuracy,
+        [Pin(Name = "In Area Of Use")] out bool inAreaOfUse,
         out bool success,
-        out string message,
-        out double accuracy)
+        [Pin(Name = "Error Message")] out string errorMessage)
     {
         if (geometry is null)
         {
-            success = false;
-            message = "No geometry.";
             accuracy = -1;
+            inAreaOfUse = false;
+            success = false;
+            errorMessage = "";
             return null;
         }
-        success = Engine.Reproject(geometry, toSRID, out var result, out message, out accuracy);
+        success = Engine.Reproject(geometry, toSRID, out var result, out accuracy, out inAreaOfUse, out errorMessage);
         return result;
     }
 
@@ -65,16 +71,18 @@ public static class ProjNodes
     /// <param name="units">The unit of its coordinates, for example metre or degree.</param>
     /// <param name="areaOfUse">Where it is meant to be used, as a longitude and latitude rectangle with SRID 4326.</param>
     /// <param name="success">False when the code is unknown.</param>
+    /// <param name="errorMessage">Why the code is not known. Empty when it is.</param>
     public static void CRS(
         [Pin(Name = "SRID")] int srid,
         out string name,
         out bool isGeographic,
         out string units,
         out Geometry? areaOfUse,
-        out bool success)
+        out bool success,
+        [Pin(Name = "Error Message")] out string errorMessage)
     {
-        success = Engine.Describe(srid, out var info, out var error);
-        name = success ? info.Name : error;
+        success = Engine.Describe(srid, out var info, out errorMessage);
+        name = info.Name;
         isGeographic = info.IsGeographic;
         units = info.Units;
         areaOfUse = info.AreaOfUse is { } e ? Wgs84.ToGeometry(e) : null;

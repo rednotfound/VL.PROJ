@@ -10,7 +10,7 @@ VL.PROJ is MIT-licensed (see LICENSE). It ships the following inside its package
 | | PROJ 9.5.1, linked statically into `SharpProj.dll` | MIT | https://proj.org |
 | | libraries PROJ uses, linked statically into `SharpProj.dll` (found in the binary by their strings; only zlib's version is recorded in it): SQLite, libtiff, zlib 1.3.1, liblzma, nlohmann/json | public domain; libtiff licence; zlib licence; 0BSD; MIT | https://sqlite.org, https://libtiff.gitlab.io/libtiff/, https://zlib.net, https://tukaani.org/xz/, https://github.com/nlohmann/json |
 | `proj.db`, `proj.ini` | PROJ's database, including the EPSG Geodetic Parameter Dataset (EPSG 11.22) | MIT (PROJ); the EPSG Dataset under the EPSG terms of use, below | https://proj.org, https://epsg.org/terms-of-use.html |
-| `ijwhost.dll` | the .NET host shim that loads C++/CLI assemblies, from Microsoft.NETCore.App.Host.win-x64 8.0.34 | MIT | https://github.com/dotnet/runtime |
+| `ijwhost.dll` | the .NET host shim that loads C++/CLI assemblies, from Microsoft.NETCore.App.Host.win-x64 10.0.13 | MIT | https://github.com/dotnet/runtime |
 
 Not inside the package but installed with it by NuGet, as a dependency (2026-12-23):
 GeographicLib.NET 2.3.2, the geodesics behind the (Geodesic) nodes, a C# port of Charles Karney's

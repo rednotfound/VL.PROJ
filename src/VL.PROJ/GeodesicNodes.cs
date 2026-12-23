@@ -88,9 +88,8 @@ public static class GeodesicNodes
     // geod's +del_S, Turf's greatCircle by spacing.
     //
     // Each segment is cut into equal pieces, as few as keep each one at most Spacing long (the
-    // planar Densifier's rule). The endpoints are the input's own; Z is interpolated. Not split at
-    // the antimeridian (the maintainer's decision: the globe draws it right; a 2D map can split it
-    // in a later help).
+    // planar Densifier's rule). The endpoints are the input's own; Z is interpolated. A line is
+    // cut at the antimeridian, a polygon is not (Geodesy.Densifier says why).
     //
     // 0 or less changes nothing, as VL.NetTopologySuite's planar Densify (NTS throws there; 0 is
     // the default, as Buffer and Simplify have it). The spacing is raised until the whole geometry
@@ -102,8 +101,9 @@ public static class GeodesicNodes
     /// Adds points along the earth's shortest path, so that no segment is longer than a spacing.
     /// </summary>
     /// <remarks>
-    /// The coordinates are longitude (X) and latitude (Y) in degrees; the spacing is in metres. 0 leaves the geometry as it is.
-    /// At most 100000 points are added; a smaller spacing is raised to keep to that.
+    /// The coordinates are longitude (X) and latitude (Y) in degrees; the spacing is in metres. 0 leaves the geometry as it is, uncut too.
+    /// A line crossing 180° longitude comes out in two parts, as GeoJSON wants (RFC 7946); a polygon is not cut.
+    /// At most 100000 points are added.
     /// </remarks>
     /// <param name="geometry">A geometry in longitude and latitude.</param>
     /// <param name="spacing">The longest a segment may be, in metres. 0 changes nothing.</param>

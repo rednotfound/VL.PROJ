@@ -85,9 +85,10 @@
               </p:TypeAnnotation>
             </Pin>
             <Pin Id="NuT1VsxeGo9s4VjK4wRJis" Name="Output" Kind="OutputPin" />
-            <Pin Id="OB98QdNSulWGq0LdPM4Kln" Name="Success" Kind="OutputPin" />
-            <Pin Id="Ouutb53ND8WRpEhILz6oyQ" Name="Message" Kind="OutputPin" />
             <Pin Id="UxXQ7WbAhhmB2nHDKWjbjg" Name="Accuracy" Kind="OutputPin" />
+            <Pin Id="QLDFm3s5gQBXAkHB5LXTRV" Name="In Area Of Use" Kind="OutputPin" />
+            <Pin Id="OB98QdNSulWGq0LdPM4Kln" Name="Success" Kind="OutputPin" />
+            <Pin Id="Ouutb53ND8WRpEhILz6oyQ" Name="Error Message" Kind="OutputPin" />
           </Node>
           <Pad Id="T3qkH8OuqS3l3fEiY1u2D1" Bounds="840,255,320,62" ShowValueBox="true" isIOBox="true" Value="&lt; To SRID 4326 is WGS 84: longitude and latitude, longitude first. Try 3857 (Web Mercator) or 32631 (UTM zone 31N).">
             <p:TypeAnnotation>
@@ -109,9 +110,10 @@
             <Pin Id="VGutAcUZzTtTaZy6UBw3o7" Name="Result" Kind="OutputPin" />
           </Node>
           <Pad Id="MMHEySiHDVwvLXBZKRLSuz" Comment="" Bounds="300,345,500,15" ShowValueBox="true" isIOBox="true" />
-          <Pad Id="Tm5ePHFpt4GrQdhZD6ymIc" Comment="Success" Bounds="300,380,35,15" ShowValueBox="true" isIOBox="true" />
-          <Pad Id="EdDxxDOgTBakAmsX8tzP6j" Comment="Accuracy" Bounds="300,410,60,15" ShowValueBox="true" isIOBox="true" />
-          <Pad Id="LTUkGqHXCZVLvkZOAePhQ6" Comment="" Bounds="300,440,500,30" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="Tm5ePHFpt4GrQdhZD6ymIc" Comment="Success" Bounds="300,440,35,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="EdDxxDOgTBakAmsX8tzP6j" Comment="Accuracy" Bounds="300,380,60,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="T7hpgEXaNeBg0kO47ClYIV" Comment="In Area Of Use" Bounds="300,410,35,15" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="LTUkGqHXCZVLvkZOAePhQ6" Comment="Error Message" Bounds="300,470,400,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="Lfk2iOogEswJjuqE2eTRGd" Bounds="840,375,320,44" ShowValueBox="true" isIOBox="true" Value="&lt; Accuracy is what PROJ says the move is good to, in metres.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
@@ -121,7 +123,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="A5HB3XLsh5O9csbnoykcbm" Bounds="840,427,320,62" ShowValueBox="true" isIOBox="true" Value="&lt; Outside the area a CRS is meant for, coordinates are still moved, and Message says so.">
+          <Pad Id="A5HB3XLsh5O9csbnoykcbm" Bounds="840,427,320,62" ShowValueBox="true" isIOBox="true" Value="&lt; Outside the area a CRS is meant for, coordinates are still moved, and In Area Of Use goes off.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -159,12 +161,13 @@
               </p:TypeAnnotation>
             </Pin>
             <Pin Id="OJW1vxzsJDI4iVRL9S70rK" Name="Output" Kind="OutputPin" />
-            <Pin Id="UgPfjl64SMcH3jlpDrmQsl" Name="Success" Kind="OutputPin" />
-            <Pin Id="N9anDsJ6bLvOGjGWuoabB6" Name="Message" Kind="OutputPin" />
             <Pin Id="EvCnb1QdNNmXflRVPVahiM" Name="Accuracy" Kind="OutputPin" />
+            <Pin Id="QcHSNXaiVKBoPXv4fbPCIs" Name="In Area Of Use" Kind="OutputPin" />
+            <Pin Id="UgPfjl64SMcH3jlpDrmQsl" Name="Success" Kind="OutputPin" />
+            <Pin Id="N9anDsJ6bLvOGjGWuoabB6" Name="Error Message" Kind="OutputPin" />
           </Node>
           <Pad Id="I6QeIYjGe7J2ikkyFBTGXC" Comment="Success" Bounds="60,675,35,15" ShowValueBox="true" isIOBox="true" />
-          <Pad Id="RBpnw5TAhJiB4td50Qe2Qe" Comment="" Bounds="60,705,700,30" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="RBpnw5TAhJiB4td50Qe2Qe" Comment="Error Message" Bounds="60,705,500,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="VoFtCdtIYH2W9FfTCVy6cE" Bounds="840,575,320,62" ShowValueBox="true" isIOBox="true" Value="&lt; No Factory, so SRID 0: unknown. Reproject refuses rather than guess. Give the geometry the EPSG code its numbers are in.">
             <p:TypeAnnotation>
               <Choice Kind="TypeFlag" Name="String" />
@@ -182,6 +185,7 @@
           <Fragment Id="EiAjG7FhY2nmcR0r5ZcPIO" Patch="KfiwLDEXk9I7wRZAFPk7tw" Enabled="true" />
         </ProcessDefinition>
         <Link Id="RpAg05GpL79NCvX5sHp1CW" Ids="Mhdx3Cd8jLVSop9l6zRBtl,PjCatNqHEzonki39LBAAHH" />
+        <Link Id="HiuC7SlQzwLuB4FcNaock2" Ids="QLDFm3s5gQBXAkHB5LXTRV,T7hpgEXaNeBg0kO47ClYIV" />
         <Link Id="JmBb9WCm4LQo9p5REmyecC" Ids="PaN0pV8X7ZsMZlDPG1gqkh,BwKT9bofam3sLrFgf2thVf" />
         <Link Id="EyR9SFx8lKELK49ZwMdMfX" Ids="BKrNElt1RD7ifMImL2qDnc,SIdnoXJ7gYmTQPmEYzNdOX" />
         <Link Id="QBAfatcHu9qBtM7OCiMvfr" Ids="NuT1VsxeGo9s4VjK4wRJis,QJY8CcfmyQqcu4C7kRI5aI" />

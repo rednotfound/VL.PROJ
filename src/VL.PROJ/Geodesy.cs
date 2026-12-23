@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GeographicLib;
 using NetTopologySuite.Geometries;
 
@@ -126,7 +127,7 @@ internal static class Geodesy
         return sum;
     }
 
-    /// <summary>Points along the geodesic of each segment, at most a spacing apart.</summary>
+    /// <summary>Points along the geodesic of each segment, at most a spacing apart; lines cut at the antimeridian.</summary>
     // GeometryTransformer keeps the factory (so the SRID), the structure (holes, parts) and the
     // type; only the coordinate sequences are rebuilt here, always with new Coordinate objects.
     // Unlike NTS's planar Densifier, polygons are not passed through Buffer(0) afterwards: a
@@ -146,6 +147,129 @@ internal static class Geodesy
             return Factory.CoordinateSequenceFactory.Create(points.ToArray());
         }
 
+        // Lines are cut at the antimeridian, rings are not (cutting a polygon is another job: the
+        // pieces need new edges along 180). The maintainer's choice, 2026-12-23. RFC 7946, 3.1.9: a
+        // geometry that crosses it "SHOULD be represented by cutting it in two such that neither
+        // part's representation crosses the antimeridian"; Turf's greatCircle does the same. Uncut,
+        // 179.9 followed by -179.9 is drawn the long way round by everything that maps longitude
+        // linearly, VL.Mapsui and VL.Globe included.
+        protected override Geometry TransformLineString(LineString geom, Geometry parent)
+        {
+            var pieces = Pieces(geom);
+            return pieces.Length == 1 ? pieces[0] : Factory.CreateMultiLineString(pieces);
+        }
+
+        // The base class builds what the parts happen to be, which with one part cut is a collection
+        // holding a MultiLineString.
+        protected override Geometry TransformMultiLineString(MultiLineString geom, Geometry parent)
+            => Factory.CreateMultiLineString(geom.Geometries.SelectMany(line => Pieces((LineString)line)).ToArray());
+
+        LineString[] Pieces(LineString line)
+        {
+            var coords = line.CoordinateSequence;
+            if (coords.Count == 0) return [Factory.CreateLineString()];
+
+            var pieces = new List<List<Coordinate>> { new() { coords.GetCoordinateCopy(0) } };
+            var first = pieces[0][0];
+            if (IsPosition(first)) first.X = Wrap(first.X);
+            for (int i = 1; i < coords.Count; i++)
+                AddSegment(pieces, coords.GetCoordinate(i - 1), coords.GetCoordinate(i));
+            return pieces.Select(p => Factory.CreateLineString(Factory.CoordinateSequenceFactory.Create(p.ToArray()))).ToArray();
+        }
+
+        static bool IsPosition(Coordinate c) => double.IsFinite(c.X) && Math.Abs(c.Y) <= 90;
+
+        // Exact, and leaves -180..180 as it is, both ends included.
+        static double Wrap(double lon) => Math.IEEERemainder(lon, 360);
+
+        // Longitudes are followed unrolled (LongUnroll), so a crossing is 180 or -180 lying between two
+        // neighbours. The start is the last point written, not a: at 180 the two differ in sign when the
+        // line arrived from the other side.
+        void AddSegment(List<List<Coordinate>> pieces, Coordinate a, Coordinate b)
+        {
+            const GeodesicFlags what = GeodesicFlags.Latitude | GeodesicFlags.Longitude | GeodesicFlags.DistanceIn | GeodesicFlags.LongUnroll;
+            var end = b.Copy();
+            if (!IsPosition(a) || !IsPosition(b))
+            {
+                if (IsPosition(b)) end.X = Wrap(b.X);
+                pieces[^1].Add(end);
+                return;
+            }
+
+            end.X = Wrap(b.X);
+            double start = pieces[^1][^1].X;
+            var line = Earth.InverseLine(a.Y, start, b.Y, end.X, what);
+            double length = line.Distance;
+            int n = length > spacing ? (int)Math.Min(Math.Ceiling(length / spacing), GeodesicNodes.MaxVertices + 1) : 1;
+            bool hasZ = !double.IsNaN(a.Z) && !double.IsNaN(b.Z);
+
+            (double Lat, double Lon) At(double s)
+            {
+                line.GenPosition(false, s, what, out double lat, out double lon, out _, out _, out _, out _, out _, out _);
+                return (lat, lon);
+            }
+            Coordinate Point(double s, double lat) => hasZ ? new CoordinateZ(double.NaN, lat, a.Z + (b.Z - a.Z) * (s / length)) : new Coordinate(double.NaN, lat);
+
+            // Over a pole the longitude jumps by 180: nothing is crossed, and the two meridians are
+            // the ends' own.
+            if (Math.Abs(Wrap(end.X - start)) >= 180 - 1e-12)
+            {
+                for (int k = 1; k < n; k++)
+                {
+                    var (lat, lon) = At(length * k / n);
+                    var point = Point(length * k / n, lat);
+                    point.X = Math.Abs(Wrap(lon - start)) < 90 ? start : end.X;
+                    pieces[^1].Add(point);
+                }
+                pieces[^1].Add(end);
+                return;
+            }
+
+            double s0 = 0, u0 = start;
+            for (int k = 1; k <= n; k++)
+            {
+                double s1 = length * k / n;
+                var (lat, u1) = At(s1);
+                // the end's own longitude, in the turn the line arrives in: 180 must not come out as 180.00000000000003
+                if (k == n) u1 = end.X + 360 * Math.Round((u1 - end.X) / 360);
+
+                double edge = u1 > u0 ? 180 : -180;
+                if (Math.Min(u0, u1) < edge && edge < Math.Max(u0, u1))
+                {
+                    double lo = s0, hi = s1;
+                    for (int i = 0; i < 60; i++)
+                    {
+                        double mid = (lo + hi) / 2;
+                        if (At(mid).Lon < edge == u0 < edge) lo = mid; else hi = mid;
+                    }
+                    Step(pieces, u0, edge, Point(hi, At(hi).Lat));
+                    u0 = edge;
+                }
+                Step(pieces, u0, u1, k == n ? end : Point(s1, lat));
+                (s0, u0) = (s1, u1);
+            }
+        }
+
+        // One step that crosses nothing, from u0 to u1. It lies in one turn of the earth, which its middle
+        // tells; when that is not the turn of the last point, a new piece starts there on the other side.
+        static void Step(List<List<Coordinate>> pieces, double u0, double u1, Coordinate to)
+        {
+            double turn = 360 * Math.Round((u0 + u1) / 720);
+            var last = pieces[^1][^1];
+            double from = Math.Clamp(u0 - turn, -180, 180);
+            if (Math.Abs(from - last.X) > 180)
+            {
+                var again = last.Copy();
+                again.X = from;
+                if (pieces[^1].Count == 1) pieces[^1][0] = again;   // a line that starts at 180 and leaves it
+                else pieces.Add([again]);
+            }
+            double x = Math.Clamp(u1 - turn, -180, 180);
+            // An end keeps its longitude to the last bit, but for the sign of 180; a point between comes with NaN.
+            if (!(Math.Abs(to.X) < 180)) to.X = x;
+            pieces[^1].Add(to);
+        }
+
         void AddBetween(List<Coordinate> points, Coordinate a, Coordinate b)
         {
             var line = Earth.InverseLine(a.Y, a.X, b.Y, b.X,
@@ -160,8 +284,7 @@ internal static class Geodesy
             for (int k = 1; k < n; k++)
             {
                 double t = (double)k / n;
-                // Longitudes come back in -180..180, so a line across the antimeridian keeps its
-                // points there and is not split (the maintainer's decision: the globe draws it).
+                // Longitudes come back in -180..180; a ring is not cut at the antimeridian (above).
                 line.Position(s13 * t, out double lat, out double lon);
                 points.Add(hasZ ? new CoordinateZ(lon, lat, a.Z + (b.Z - a.Z) * t) : new Coordinate(lon, lat));
             }

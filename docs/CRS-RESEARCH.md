@@ -66,7 +66,7 @@ compound CRS         horizontal + vertical                      EPSG:7415 = RD N
 | trap | what happens | defence |
 |---|---|---|
 | **Axis order** | EPSG:4326 is officially *latitude, longitude* (epsg.io/4326). GeoJSON (RFC 7946), NTS, Mapsui and nearly all GIS code use *longitude, latitude*. GDAL 3 honours lat-first by default; PROJ offers `proj_normalize_for_visualization` | x = east, always, said in every tooltip |
-| **SRID 0 / unset** | NTS mixes SRIDs silently: 4326 ∩ 0 returns 4326 (measured, CLAUDE.md) | a transform refuses an unset source SRID |
+| **SRID 0 / unset** | NTS mixes SRIDs silently: 4326 ∩ 0 returns 4326 (measured) | a transform refuses an unset source SRID |
 | **Label vs transform** | PostGIS separates them. `ST_SetSRID` "simply sets the meta data", `ST_Transform` changes coordinates (https://postgis.net/docs/ST_SetSRID.html). QGIS: changing a layer's CRS "does not alter the underlying data source" | two nodes that cannot be confused; never one node with a mode |
 | **Measuring in degrees** | `Area` on lon/lat is in square degrees; NTS is planar only | transform to a metric CRS, or measure geodesically |
 | **Web Mercator (3857)** | EPSG: "Not a recognised geodetic system", scope "Web mapping and visualisation", valid to ±85.06° (epsg.io/3857). Areas grow about 1/cos²(lat), roughly 4× at 60° | display only, never measure in it |

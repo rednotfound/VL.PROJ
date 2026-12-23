@@ -27,8 +27,8 @@ namespace VL.PROJ;
 // RD New gives metres (634 .. 284300), not degrees. And PROJ does not fail outside it: WGS 84 ->
 // Web Mercator at latitude 89 gives y = 30,240,971, at 90 y = 242,528,680, all finite, where the
 // CRS is defined to +-20,048,966. So a coordinate outside the area of use is not an error (a point
-// a few km over the Dutch border is still well served by RD New) but it is never silent: the
-// message says so. Only an infinite or NaN result is a failure.
+// a few km over the Dutch border is still well served by RD New) but it is never silent: Reproject's
+// In Area Of Use output is false. Only an infinite or NaN result is a failure.
 
 /// <summary>What an EPSG code is, for the CRS node.</summary>
 internal sealed record CrsInfo(string Name, bool IsGeographic, string Units, Envelope? AreaOfUse);
@@ -38,7 +38,7 @@ internal static class Engine
     private static readonly object Gate = new();
     private static ProjContext? _context;
     private static readonly Dictionary<int, object> Crss = new();                 // CoordinateReferenceSystem or string (the error)
-    private static readonly Dictionary<int, (Envelope? Area, string Name)> Areas = new(); // in the CRS's own units
+    private static readonly Dictionary<int, Envelope?> Areas = new(); // in the CRS's own units
     private static readonly Dictionary<(int, int), object> Transforms = new();    // CoordinateTransform or string
     private static readonly ConcurrentDictionary<(int, PrecisionModel), GeometryFactory> Factories = new();
 
@@ -63,7 +63,7 @@ internal static class Engine
             }
             catch (Exception e)
             {
-                cached = $"EPSG:{srid} is not a coordinate reference system in PROJ's database ({e.Message.Trim()}).";
+                cached = $"EPSG:{srid} is not in PROJ's database ({e.Message.Trim()})";
             }
             Crss[srid] = cached;
         }
@@ -78,27 +78,24 @@ internal static class Engine
         return false;
     }
 
-    // The area of use of a CRS, in that CRS's own units, and its name; null when none is recorded.
-    private static (Envelope? Area, string Name) AreaOf(int srid, CoordinateReferenceSystem crs)
+    // The area of use of a CRS, in that CRS's own units; null when none is recorded.
+    private static Envelope? AreaOf(int srid, CoordinateReferenceSystem crs)
     {
         if (Areas.TryGetValue(srid, out var known)) return known;
-        (Envelope?, string) found = (null, "");
+        Envelope? found = null;
         try
         {
             var u = crs.UsageArea;
-            if (u is not null) found = (new Envelope(u.MinX, u.MaxX, u.MinY, u.MaxY), u.Name ?? "");
+            if (u is not null) found = new Envelope(u.MinX, u.MaxX, u.MinY, u.MaxY);
         }
         catch (Exception) { /* none recorded */ }
         Areas[srid] = found;
         return found;
     }
 
-    private static string? OutsideNote(int srid, CoordinateReferenceSystem crs, Envelope coordinates, string which)
-    {
-        var (area, name) = AreaOf(srid, crs);
-        if (area is null || area.Contains(coordinates)) return null;
-        return $" Careful: some {which} coordinates lie outside where EPSG:{srid} is meant to be used ({name.TrimEnd('.')}).";
-    }
+    // True too when PROJ records no area: nothing is known to be wrong then.
+    private static bool IsInside(int srid, CoordinateReferenceSystem crs, Envelope coordinates)
+        => AreaOf(srid, crs) is not { } area || area.Contains(coordinates);
 
     private static bool TryTransform(int from, int to, out CoordinateTransform transform, out string error)
     {
@@ -109,7 +106,7 @@ internal static class Engine
             else
             {
                 try { cached = CoordinateTransform.Create(src, dst, Context); }
-                catch (Exception e) { cached = $"PROJ has no way from EPSG:{from} to EPSG:{to} ({e.Message.Trim()})."; }
+                catch (Exception e) { cached = $"PROJ has no way from EPSG:{from} to EPSG:{to} ({e.Message.Trim()})"; }
             }
             Transforms[(from, to)] = cached;
         }
@@ -126,22 +123,25 @@ internal static class Engine
 
     /// <summary>
     /// A copy of <paramref name="geometry"/> in EPSG:<paramref name="toSrid"/>, its SRID set to it.
-    /// False with the input unchanged and a reason when it cannot be done.
+    /// False with the input unchanged and a reason when it cannot be done. <paramref name="inArea"/> says
+    /// whether every coordinate lies where both systems are meant to be used.
     /// </summary>
-    public static bool Reproject(Geometry geometry, int toSrid, out Geometry result, out string message, out double accuracy)
+    public static bool Reproject(Geometry geometry, int toSrid, out Geometry result, out double accuracy, out bool inArea, out string error)
     {
         result = geometry;
         accuracy = -1;
+        inArea = false;
+        error = "";
         var from = geometry.SRID;
 
         if (IsUnknown(from))
         {
-            message = $"The geometry's SRID is {from}, which says nothing about its coordinates. Give it the EPSG code they are in first.";
+            error = $"the geometry's SRID {from} is not an EPSG code";
             return false;
         }
         if (IsUnknown(toSrid))
         {
-            message = $"The target SRID {toSrid} is not an EPSG code.";
+            error = $"To SRID {toSrid} is not an EPSG code";
             return false;
         }
 
@@ -153,17 +153,14 @@ internal static class Engine
             // Nothing to move; still a copy, so the caller's geometry is never handed back to be mutated.
             result = factory.CreateGeometry(geometry);
             accuracy = 0;
-            message = $"Already in EPSG:{toSrid}.";
+            lock (Gate)
+                inArea = geometry.IsEmpty || !TryCrs(from, out var own, out _) || IsInside(from, own, geometry.EnvelopeInternal);
             return true;
         }
 
         lock (Gate)
         {
-            if (!TryTransform(from, toSrid, out var transform, out var error))
-            {
-                message = error;
-                return false;
-            }
+            if (!TryTransform(from, toSrid, out var transform, out error)) return false;
 
             // CreateGeometry is a deep copy made by the target factory, so the result carries the
             // target SRID - also through any later NTS operation, which builds with the factory.
@@ -175,24 +172,20 @@ internal static class Engine
             }
             catch (Exception e)
             {
-                message = $"PROJ could not transform these coordinates from EPSG:{from} to EPSG:{toSrid} ({e.Message.Trim()}).";
+                error = $"PROJ could not move these coordinates from EPSG:{from} to EPSG:{toSrid} ({e.Message.Trim()})";
                 return false;
             }
             if (filter.Failed)
             {
-                message = $"Some coordinates lie outside what EPSG:{toSrid} can express (PROJ returned infinity).";
+                error = $"some coordinates lie outside what EPSG:{toSrid} can express";
                 return false;
             }
             copy.GeometryChanged();
 
             result = copy;
             accuracy = transform.Accuracy is double a && double.IsFinite(a) ? a : -1;
-            message = accuracy >= 0
-                ? $"EPSG:{from} to EPSG:{toSrid}, accurate to about {accuracy:0.###} m."
-                : $"EPSG:{from} to EPSG:{toSrid}, accuracy unknown.";
-            if (!geometry.IsEmpty && TryCrs(from, out var src, out _) && TryCrs(toSrid, out var dst, out _))
-                message += OutsideNote(from, src, geometry.EnvelopeInternal, "input")
-                         + OutsideNote(toSrid, dst, copy.EnvelopeInternal, "output");
+            inArea = geometry.IsEmpty || !TryCrs(from, out var src, out _) || !TryCrs(toSrid, out var dst, out _)
+                || (IsInside(from, src, geometry.EnvelopeInternal) && IsInside(toSrid, dst, copy.EnvelopeInternal));
             return true;
         }
     }
@@ -213,7 +206,7 @@ internal static class Engine
         info = new CrsInfo("", false, "", null);
         if (IsUnknown(srid))
         {
-            error = $"SRID {srid} is not an EPSG code.";
+            error = $"SRID {srid} is not an EPSG code";
             return false;
         }
         lock (Gate)
@@ -245,7 +238,7 @@ internal static class Engine
             // a projected one's go through PROJ along a densified outline (a projected rectangle's
             // edges are curves in lon/lat, so the corners alone would cut it short).
             Envelope? area = null;
-            var (own, _) = AreaOf(srid, crs);
+            var own = AreaOf(srid, crs);
             if (own is not null)
             {
                 if (geographic) area = own;
