@@ -10,6 +10,7 @@ Coordinate transformation for NetTopologySuite geometry in vvvv gamma, with [PRO
 For use with vvvv, the visual live-programming environment for .NET: http://vvvv.org
 
 ## Getting started
+- Requires vvvv gamma 8.0 or newer (.NET 10). For vvvv 7.4, use 0.0.2-alpha.
 - Install as [described here](https://thegraybook.vvvv.org/reference/hde/managing-nugets.html) via commandline:
 
     `nuget install VL.PROJ -pre`

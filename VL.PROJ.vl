@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="UkJE8sHBLiIP1DPa1TX8zw" LanguageVersion="2025.7.4" Version="0.128">
-  <NugetDependency Id="C11o2qCHlNXOkQRa51J9wV" Location="VL.CoreLib" Version="2025.7.4" />
+<Document xmlns:p="property" xmlns:r="reflection" Id="UkJE8sHBLiIP1DPa1TX8zw" LanguageVersion="2026.8.0" Version="0.128">
+  <NugetDependency Id="C11o2qCHlNXOkQRa51J9wV" Location="VL.CoreLib" Version="2026.8.0" />
   <NugetDependency Id="Fg7RTfEzF9GxpxPzPN8SZ9" Location="NetTopologySuite" Version="2.6.0" />
-  <NugetDependency Id="MmCXfj3sVwNue1WnLhE7O2" Location="VL.NetTopologySuite" Version="0.0.7-alpha" />
+  <NugetDependency Id="MmCXfj3sVwNue1WnLhE7O2" Location="VL.NetTopologySuite" Version="0.0.11-alpha" />
   <NugetDependency Id="ANuD9twMxEn6nnvttMF8XY" Location="GeographicLib.NET" Version="2.3.2" />
   <Patch Id="NeUrPqEfEt46rJ9zGr0cxu">
     <Canvas Id="Ve295fp3Ho9QEzxYGabGEn" DefaultCategory="PROJ" CanvasType="FullCategory" />
@@ -27,5 +27,5 @@
       </Patch>
     </Node>
   </Patch>
-  <PlatformDependency Id="DXd36sg5y9TjS8VRsMlOjR" Location="./lib/net8.0/VL.PROJ.dll" IsForward="true" />
+  <PlatformDependency Id="DXd36sg5y9TjS8VRsMlOjR" Location="./lib/net10.0/VL.PROJ.dll" IsForward="true" />
 </Document>

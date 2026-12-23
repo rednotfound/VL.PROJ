@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <AssemblyName>VL.PROJ</AssemblyName>
     <RootNamespace>VL.PROJ</RootNamespace>
     <Version>0.0.1</Version>
@@ -23,8 +23,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Ships inside vvvv; never ours to copy (family rule). -->
-    <PackageReference Include="VL.Core" Version="2025.7.4" ExcludeAssets="runtime" />
+    <!-- Ships inside vvvv 8.0 (2026-12-08, .NET 10); never ours to copy (family rule). The family moved to
+         8.0 in December 2026; VL.PROJ followed on 2026-12-23, and 0.0.2-alpha is the last for vvvv 7.4. -->
+    <PackageReference Include="VL.Core" Version="2026.8.0" ExcludeAssets="runtime" />
 
     <!-- The family's one NTS version: one assembly identity across every sibling in vvvv. -->
     <PackageReference Include="NetTopologySuite" Version="2.6.0" />
@@ -34,10 +35,10 @@
       so GeometryEditor's window and the Geometry IOBox can name any CRS. Compile-time only; vvvv loads
       the assembly from the VL.NetTopologySuite package, which VL.PROJ.vl and the nuspec declare.
     -->
-    <PackageReference Include="VL.NetTopologySuite" Version="0.0.7-alpha" ExcludeAssets="runtime" />
+    <PackageReference Include="VL.NetTopologySuite" Version="0.0.11-alpha" ExcludeAssets="runtime" />
 
     <!--
-      PROJ 9.5.1 through SharpProj (Apache-2.0). Bundled in lib\net8.0, NOT a nuspec dependency:
+      PROJ 9.5.1 through SharpProj (Apache-2.0). Bundled in lib\net10.0, NOT a nuspec dependency:
       installed by NuGet it would sit in a folder of its own where our ijwhost.dll cannot reach
       it (docs/DESIGN.md). SharpProj.Core is the assembly; SharpProj adds proj.db (the EPSG
       database, about 9 MB), which PROJ finds beside the assembly with no PROJ_DATA (measured).
@@ -48,15 +49,17 @@
 
     <!--
       ijwhost.dll: the shim .NET needs to load a C++/CLI assembly. Neither SharpProj's packages nor
-      vvvv 7.4 ship it, and without it SharpProj fails with "FileNotFoundException ... 找不到指定的模块"
+      vvvv (7.4, 8.0) ship it, and without it SharpProj fails with "FileNotFoundException ... 找不到指定的模块"
       (negative-tested inside vvvv, 2026-11-11). Taken from Microsoft's own apphost pack (MIT),
-      downloaded by version rather than read out of whatever SDK this machine has.
+      downloaded by version rather than read out of whatever SDK this machine has. The .NET 10 pack since
+      the move to vvvv 8.0 (2026-12-23): the shim of the runtime vvvv runs on.
     -->
-    <PackageDownload Include="Microsoft.NETCore.App.Host.win-x64" Version="[8.0.34]" />
+    <PackageDownload Include="Microsoft.NETCore.App.Host.win-x64" Version="[10.0.13]" />
 
     <!--
       Karney's geodesics on WGS84 for Distance, Length, Area and Densify (Geodesic) (2026-12-23).
-      A managed C# port of GeographicLib by noelex, MIT, no dependencies on net8.0. Unlike SharpProj it
+      A managed C# port of GeographicLib by noelex, MIT, no dependencies on net8.0 (the build
+      net10.0 takes). Unlike SharpProj it
       is a plain NuGet dependency (nuspec + VL.PROJ.vl), as the siblings take theirs: nothing native to
       sit beside, and no type of it on a pin. SharpProj exposes no geodesic line, which Densify needs.
     -->
@@ -64,7 +67,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.win-x64\8.0.34\runtimes\win-x64\native\ijwhost.dll"
+    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.win-x64\10.0.13\runtimes\win-x64\native\ijwhost.dll"
           Link="ijwhost.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

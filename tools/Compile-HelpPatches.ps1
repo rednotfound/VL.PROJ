@@ -84,7 +84,14 @@ if (-not (Test-Path $vvvvc)) { throw "vvvvc.exe not found at '$vvvvc'" }
 # Detect and refuse - never kill. A running vvvv holds the staged assemblies open, and killing it
 # corrupts its session state: the next launch came back with an empty editor and an unrelated patch
 # running in a Skia window. Same guard as build.ps1.
-$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue)
+$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue | Where-Object {
+    # Only a vvvv on this repository holds our files: a sibling session's vvvv on another repository
+    # blocked the build for nothing (vl-mapsui NOTES 2026-12-12, VL.Globe 2026-12-13).
+    $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)" -ErrorAction SilentlyContinue).CommandLine
+    $mods = @(try { $_.Modules.FileName } catch { })
+    ($cmd -and $cmd.IndexOf($RepoRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) -or
+    @($mods | Where-Object { $_ -and $_.StartsWith($RepoRoot, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+})
 if ($running) { throw "vvvv is running (PID $($running.Id -join ', ')). Close it by hand, then run this again." }
 
 if (-not $OutputDirectory) {

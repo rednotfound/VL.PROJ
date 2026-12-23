@@ -23,6 +23,9 @@ signed, 3 of 3 patches compile; GitHub release made with `gh`). **The working ve
 `0.0.2-alpha`**, always one ahead of the published one. Version one was built and seen
 working in vvvv 7.4 on 2026-11-11. The remote is https://github.com/rednotfound/VL.PROJ (public,
 created by the maintainer). Commit, do not push: the maintainer decides each push.
+- **Since 2026-12-23 (branch `chore/vvvv8`, issue #8): vvvv gamma 8.0** (.NET 10, VL 2026.8.0, net10.0),
+  with VL.NetTopologySuite 0.0.11-alpha; 0.0.2-alpha on nuget.org is the last for vvvv 7.4. SharpProj
+  9.5001.295 loads on .NET 10 with the .NET 10 `ijwhost.dll` (NOTES.md, 2026-12-23).
 - Two nodes, `Reproject` and `CRS`, in category `PROJ`. **Since 2026-12-23 (branch `feature/geodesic`,
   unpublished): four more, `Distance`, `Length`, `Area` and `Densify (Geodesic)`, on GeographicLib.NET**
   (a plain nuspec dependency, not bundled; docs/DESIGN.md "Geodesic measurement"), help
@@ -60,7 +63,7 @@ this one cannot (measured 2026-11-11, inside vvvv 7.4):
   SharpProj's 5.7 MB reference stub, which cannot run, instead of the 7 MB real build.
 - **`proj.db`** (EPSG database, from the `SharpProj` package) sits beside the assembly. PROJ
   finds it there with no `PROJ_DATA`.
-- So all of them go into *our* `lib\net8.0`, and **no SharpProj type may appear on a pin.** Pins
+- So all of them go into *our* `lib\net10.0` (`lib\net8.0` up to 0.0.2-alpha), and **no SharpProj type may appear on a pin.** Pins
   carry NTS `Geometry`, `int`, `double`, `string` and `bool`.
 
 ## The CRS catalogue for VL.NetTopologySuite (2026-11-12)

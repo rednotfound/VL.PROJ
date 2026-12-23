@@ -24,7 +24,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path $PSScriptRoot -Parent
-$dll = Join-Path $RepoRoot 'src\VL.PROJ\bin\Release\net8.0\VL.PROJ.dll'
+$dll = Join-Path $RepoRoot 'src\VL.PROJ\bin\Release\net10.0\VL.PROJ.dll'
 if (-not (Test-Path $dll)) { throw "not built: $dll - run .\build.ps1 first" }
 
 Add-Type -AssemblyName System.Reflection.Metadata
