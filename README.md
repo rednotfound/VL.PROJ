@@ -4,6 +4,8 @@ Coordinate transformation for NetTopologySuite geometry in vvvv gamma, with [PRO
 
 * `Reproject`: moves a geometry from the coordinate system its SRID names to another EPSG code, and says how accurate that is
 * `CRS`: an EPSG code's name, units, and the area it is meant for
+* `Distance (Geodesic)`, `Length (Geodesic)`, `Area (Geodesic)`: metres and square metres on the earth from longitude and latitude, on the WGS84 ellipsoid
+* `Densify (Geodesic)`: points along the earth's shortest path, so a long line follows the great circle
 
 For use with vvvv, the visual live-programming environment for .NET: http://vvvv.org
 

@@ -23,7 +23,10 @@ signed, 3 of 3 patches compile; GitHub release made with `gh`). **The working ve
 `0.0.2-alpha`**, always one ahead of the published one. Version one was built and seen
 working in vvvv 7.4 on 2026-11-11. The remote is https://github.com/rednotfound/VL.PROJ (public,
 created by the maintainer). Commit, do not push: the maintainer decides each push.
-- Two nodes, `Reproject` and `CRS`, in category `PROJ`.
+- Two nodes, `Reproject` and `CRS`, in category `PROJ`. **Since 2026-12-23 (branch `feature/geodesic`,
+  unpublished): four more, `Distance`, `Length`, `Area` and `Densify (Geodesic)`, on GeographicLib.NET**
+  (a plain nuspec dependency, not bundled; docs/DESIGN.md "Geodesic measurement"), help
+  `HowTo Measure on the earth`, 48 tests. Failures on the way: NOTES.md.
 - 30 tests (the 7 since 11-11 are `CatalogTests`).
 - `README.md` (packed as the nuget.org readme) and `THIRD-PARTY-NOTICES.md` with the full licence
   texts, both written for the release on 2026-11-14. The notices cover what `SharpProj.dll` links

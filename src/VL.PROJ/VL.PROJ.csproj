@@ -53,6 +53,14 @@
       downloaded by version rather than read out of whatever SDK this machine has.
     -->
     <PackageDownload Include="Microsoft.NETCore.App.Host.win-x64" Version="[8.0.34]" />
+
+    <!--
+      Karney's geodesics on WGS84 for Distance, Length, Area and Densify (Geodesic) (2026-12-23).
+      A managed C# port of GeographicLib by noelex, MIT, no dependencies on net8.0. Unlike SharpProj it
+      is a plain NuGet dependency (nuspec + VL.PROJ.vl), as the siblings take theirs: nothing native to
+      sit beside, and no type of it on a pin. SharpProj exposes no geodesic line, which Densify needs.
+    -->
+    <PackageReference Include="GeographicLib.NET" Version="2.3.2" />
   </ItemGroup>
 
   <ItemGroup>

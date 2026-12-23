@@ -12,6 +12,11 @@ VL.PROJ is MIT-licensed (see LICENSE). It ships the following inside its package
 | `proj.db`, `proj.ini` | PROJ's database, including the EPSG Geodetic Parameter Dataset (EPSG 11.22) | MIT (PROJ); the EPSG Dataset under the EPSG terms of use, below | https://proj.org, https://epsg.org/terms-of-use.html |
 | `ijwhost.dll` | the .NET host shim that loads C++/CLI assemblies, from Microsoft.NETCore.App.Host.win-x64 8.0.34 | MIT | https://github.com/dotnet/runtime |
 
+Not inside the package but installed with it by NuGet, as a dependency (2026-12-23):
+GeographicLib.NET 2.3.2, the geodesics behind the (Geodesic) nodes, a C# port of Charles Karney's
+GeographicLib, MIT, https://github.com/noelex/GeographicLib.NET. Its licence is quoted below, from the
+LICENSE file inside its package.
+
 **The EPSG Geodetic Parameter Dataset is owned by IOGP** (the International Association of Oil and
 Gas Producers) and is used here under its terms of use, https://epsg.org/terms-of-use.html. Their
 conditions for using, copying and distributing the data are quoted below.
@@ -426,6 +431,33 @@ The MIT License (MIT)
 Copyright (c) .NET Foundation and Contributors
 
 All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## GeographicLib.NET — MIT
+
+```text
+MIT License
+
+Copyright (c) 2008-2023, Charles Karney
+Copyright (c) 2021-2024, GeographicLib.NET contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

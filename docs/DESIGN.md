@@ -89,8 +89,8 @@ Plus one node that belongs in **VL.NetTopologySuite, not here**:
 
 ### Later, each when something needs it
 
-- **`Length` / `Area` / `Distance (Geodesic)`**: metres on lon/lat data, on the ellipsoid
-  (PROJ's geodesic). This answers the warning VL.NetTopologySuite's `Area` can only give today.
+- ~~**`Length` / `Area` / `Distance (Geodesic)`**~~: built 2026-12-23, with `Densify (Geodesic)`;
+  see "Geodesic measurement" below.
 - **`UTMZone`** (Geometry → SRID): the right UTM zone for where the geometry is, so nobody picks
   `326xx` by hand. Plain arithmetic.
 - **A local ENU frame** (origin lon/lat/height → metres east/north/up), for putting the world
@@ -102,6 +102,39 @@ Plus one node that belongs in **VL.NetTopologySuite, not here**:
   they come as separate, approximate nodes, never as SRIDs.
 - Grid shifts from the network (`cdn.proj.org`): **off**. An offline patch must give the same
   answer every time. A pin to opt in can come later.
+
+## Geodesic measurement (2026-12-23)
+
+Asked for by VL.Globe (its docs/DESIGN-GIS-1.md, sections 2-4: the survey of Turf, OpenLayers,
+ArcGIS, QGIS, Cesium and PROJ). The maintainer's decisions:
+
+- **The WGS84 ellipsoid, Karney's method**, as QGIS, ArcGIS and PROJ's `geod` measure, not a sphere
+  of 6,371,008.8 m (Turf, OpenLayers; up to ~0.5 % off).
+- **In VL.PROJ**, the family's package for where on the earth a coordinate is. First built in
+  VL.NetTopologySuite on a branch, moved here the same day: NetTopologySuite has no ellipsoid.
+- **Four static nodes in category `PROJ`**, named as variants of VL.NetTopologySuite's planar ones:
+
+| node | in | out |
+|---|---|---|
+| `Distance (Geodesic)` | A, B : Coordinate | Result, metres; NaN when one is missing or not a position |
+| `Length (Geodesic)` | Geometry | Result, metres: every line, a polygon's rings with its holes |
+| `Area (Geodesic)` | Geometry | Result, m²: holes subtracted, parts summed, either winding |
+| `Densify (Geodesic)` | Geometry, Spacing (metres) | Output: each segment cut into equal pieces along the geodesic, at most 100,000 points added; 0 changes nothing; not split at the antimeridian |
+
+- The SRID is not read: coordinates are longitude (X), latitude (Y). Other CRSs go through
+  `Reproject` to 4326 first.
+- **Backend: GeographicLib.NET 2.3.2** (noelex, MIT, managed C#, no dependencies on net8.0), a
+  plain NuGet dependency in the nuspec and `VL.PROJ.vl`, as the siblings take theirs. Not bundled
+  like SharpProj: it has nothing native that must sit beside it, and no type of it is on a pin.
+  PROJ's own geodesic (geodesic.c, Karney's C port of the same library) is not reachable:
+  SharpProj 9.5001.295 exposes only `GeoDistance`, `GeoDistanceZ` and `GeoArea`, with no geodesic
+  line or position along it, which `Densify (Geodesic)` needs.
+- **Its nuspec sets `requireLicenseAcceptance`.** `nuget.exe install` (what vvvv's package manager
+  and `tools\Test-Install.ps1` run) does not prompt for it: Test-Install installed it from
+  `dist\feed` with no flag and compiled all four help patches from the install (2026-12-23).
+  Visual Studio's package UI would ask; vvvv users never see that UI.
+- Tests (`GeodesicTests`): every expected value from GeographicLib's published examples (its
+  Python examples page, GeodSolve(1)) or the ellipsoid's closed-form cell area.
 
 ## Implementation notes
 
