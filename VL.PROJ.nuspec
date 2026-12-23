@@ -15,7 +15,11 @@
     <description>Move geometry between coordinate systems in VL, with PROJ and its EPSG database.</description>
     <summary>Move geometry between coordinate systems in VL, with PROJ and its EPSG database.</summary>
     <releaseNotes>
-      0.0.3-alpha - In development, not published.
+      0.0.3-alpha - In development, not published. Four nodes in category PROJ measure on the earth
+      from longitude and latitude, on the WGS84 ellipsoid (Karney's method, GeographicLib.NET):
+      Distance (Geodesic) between two Coordinates in metres, Length (Geodesic) and Area (Geodesic) of a
+      geometry in metres and square metres, and Densify (Geodesic), which adds points along the shortest
+      path. New dependency: GeographicLib.NET 2.3.2 (MIT). Help patch: HowTo Measure on the earth.
 
       0.0.2-alpha (2026-11-18) - No node changed. The package page: a short README in the shape
       vvvv libraries use, one sentence of description, and authors and owners "red".
@@ -53,6 +57,13 @@
           The same reasoning as VL.NetTopologySuite.GeoJSON's dependency on it.
         -->
         <dependency id="VL.NetTopologySuite" version="0.0.7-alpha" />
+        <!--
+          Karney's geodesics for Distance, Length, Area and Densify (Geodesic), 2026-12-23. Managed and
+          MIT, nothing native beside it, so a plain dependency as the siblings take theirs, not bundled
+          like SharpProj. Its nuspec sets requireLicenseAcceptance; nuget.exe install (vvvv, Test-Install)
+          does not prompt for it - see docs/DESIGN.md, "Geodesic measurement".
+        -->
+        <dependency id="GeographicLib.NET" version="2.3.2" />
       </group>
     </dependencies>
   </metadata>
